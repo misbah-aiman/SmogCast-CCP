@@ -1,0 +1,33 @@
+Phase 2 — Verification and Correctness Report
+
+Status: TEST PLAN PROVIDED; actual results must be entered after running tests.
+
+Tolerance policy
+Compare parallel outputs with the verified serial reference. Select absolute/relative tolerances based on the reference behaviour and floating-point reordering. State the selected values and justify them with observed error distributions. Do not choose tolerances merely to make a failing test pass.
+
+For threshold decisions at 150 and 250 µg/m³, report cells close enough to the threshold that rounding could change classification. Do not hide these flips: record the numeric value, reference value, difference and the rule used in the advisory.
+
+Test matrix
+
+| Test | Tier/input | Threads/processes | Expected check | Result |
+|---|---|---|---|---|
+| T1 | S, fixed seed | Serial | Instructor reference comparison | [PENDING] |
+| T2 | S, fixed seed | OpenMP 1, 2, 4 | Compare to serial | [PENDING] |
+| T3 | S, fixed seed | MPI 1, 2, 4 | Compare to serial; no deadlock | [PENDING] |
+| T4 | S, fixed seed | CUDA | Compare to serial | [PENDING] |
+| T5 | M, fixed seed | Serial/OpenMP | Compare to serial | [PENDING] |
+| T6 | Non-divisible grid/process count | MPI | Remainder cells handled correctly | [PENDING] |
+| T7 | Boundary inflow case | All available | Eastern boundary correct | [PENDING] |
+| T8 | Threshold-edge values | All available | Threshold flips reported | [PENDING] |
+| T9 | Multiple ensemble members | Available platforms | Probability aggregation correct | [PENDING] |
+
+Required checks
+- Compare hourly district means/maxima, population-weighted exposure, exceedance counts, top-20 hotspots and 1 km exceedance probability map.
+- Check for race conditions in shared-memory code using an available race detector/tool.
+- Check MPI for deadlocks and correct collective participation.
+- Test determinism or document expected floating-point non-determinism.
+- Re-run correctness after every optimization.
+
+Results
+| Platform | Configuration | Max abs error | Max rel error | Threshold flips | Pass/Fail | Evidence file
+| CUDA | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] |
