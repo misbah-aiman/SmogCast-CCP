@@ -1,0 +1,59 @@
+Phase 1 — Dependency Analysis and Decomposition Design
+
+1. Computational pattern
+The dominant kernel is a two-dimensional five-point stencil. For each time step, an output cell depends on the current value at the same cell and its north, south, east and west neighbours, plus advection, decay and source terms.
+
+2. Dependencies and correctness
+- Within one time step, each output cell reads the old field and writes one corresponding location in a separate new field.
+- The next time step cannot begin until the current output field is complete.
+- Use double buffering (`current` and `next`). An in-place update is unsafe because some cells could read already-updated neighbours, making results depend on execution order.
+- Grid boundaries require explicit boundary conditions. The eastern crop-burning inflow must be applied consistently.
+- A domain-decomposed implementation needs halo/ghost cells. Exchange the required boundary rows/columns before computing cells that depend on remote neighbours.
+- Hourly district statistics and ensemble exceedance calculations require reductions or aggregation.
+- The top-20 hotspot calculation requires a consistent global selection after local candidates are combined.
+
+3. Foster's four-step methodology
+
+Step 1 — Partitioning
+Two useful partitioning dimensions exist:
+1. **Spatial/domain partitioning:** divide the 2D grid into row strips or 2D blocks. Each partition updates its local cells.
+2. **Ensemble partitioning:** assign independent ensemble members to different workers. Members share input geometry but have perturbed winds/emissions as defined by the generator.
+
+Step 2 — Communication
+- Spatial partitioning: exchange halo boundaries with neighbouring partitions at every time step; aggregate hourly statistics globally.
+- Ensemble partitioning: communicate initial/shared inputs and return hourly summaries or fields needed for ensemble probabilities. It can reduce frequent stencil communication but may replicate grid data and constrain memory.
+- OpenMP: threads share the field; barriers are needed between time steps and before reductions/output.
+- MPI: halo exchange for spatial decomposition; collective reductions (e.g. Allreduce) for global summaries. Ensemble distribution can reduce halo traffic.
+- CUDA: transfer inputs to device, keep evolving fields on device, and transfer only required summaries/final products where possible.
+
+Step 3 — Agglomeration
+- Use contiguous row ranges or rectangular blocks to improve locality.
+- Keep each partition large enough to amortize scheduling and communication overhead.
+- For OpenMP, use static row scheduling as an initial baseline.
+- For MPI, use a Cartesian 2D decomposition if the process count and grid shape justify it; otherwise begin with row strips.
+- For ensemble distribution, assign whole members to ranks where practical.
+
+Step 4 — Mapping
+- OpenMP: map row/block iterations to threads on a shared-memory node.
+- MPI: map spatial blocks or ensemble members to processes.
+- CUDA: map grid cells to 2D thread blocks; use a grid-stride or bounds-checked kernel.
+- Hybrid MPI+OpenMP is a possible later extension, not required to claim a basic MPI implementation.
+
+4. Platform strategy and trade-offs
+
+| Platform | Initial strategy | Main benefit | Main cost/risk |
+|---|---|---|---|
+| Serial | One process, double-buffered stencil | Trusted reference and low overhead | Limited throughput |
+| OpenMP | Parallelize independent interior rows/cells; reduce statistics | Shared-memory parallelism with low communication overhead | Memory bandwidth saturation, synchronization |
+| MPI | Spatial blocks with halo exchange and hourly collectives, or distribute ensemble members | Multi-process scaling | Communication, collective and load-balance overhead |
+| CUDA | 2D stencil kernel; keep fields on device; block-level reductions | High cell-update throughput | Host-device transfers, limited GPU window, memory management |
+
+5. Halo and synchronization notes
+For a five-point stencil, each subdomain needs its adjacent north/south/east/west boundary values (halo width one for the stated stencil). Corners are not needed by the basic five-point stencil, but boundary handling must still be correct. Each time step must complete halo exchange before boundary-adjacent cells are updated. A global synchronization is required before swapping current/next fields.
+
+6. Phase 1 platform hypotheses
+- OpenMP is a reasonable first parallel version because the stencil has independent cell updates and shared fields.
+- MPI spatial decomposition is plausible when the grid is large enough to amortize halo communication.
+- MPI ensemble distribution may be preferable when member-level independence outweighs the cost of distributing inputs and collecting summaries.
+- CUDA is plausible for large grids, but the 30-minute GPU availability and transfer costs must be included.
+These are hypotheses, not measured conclusions. Phase 2/3 evidence must confirm or reject them.
