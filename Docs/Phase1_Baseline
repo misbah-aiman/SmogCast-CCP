@@ -1,0 +1,54 @@
+Phase 1 — Serial Baseline and Performance Characterization
+
+1. Baseline status
+**Status: NOT YET VERIFIED.** No serial executable, instructor synthetic input or reference-test output was supplied with this documentation package. Do not mark the baseline as passed until the implementation is run against the instructor's reference test.
+
+2. Required baseline scope
+Implement the supplied discrete update exactly, using double buffering. The baseline must support the instructor's synthetic generator and at minimum development tiers S and M for Phase 1. Record input loading, compute, reductions/post-processing and output separately, as well as total end-to-end time.
+
+3. Workload table from the CCP brief
+
+| Tier | Grid spacing | Grid | Steps for 48 h | Cell updates/member | One double field |
+|---|---:|---:|---:|---:|---:|
+| S (development) | 1 km | 120 × 120 | 1,200 | 1.7 × 10⁷ | 0.1 MB |
+| M | 250 m | 480 × 480 | 5,232 | 1.2 × 10⁹ | 1.8 MB |
+| L | 100 m | 1,200 × 1,200 | 15,360 | 2.2 × 10¹⁰ | 11.5 MB |
+| XL | 50 m | 2,400 × 2,400 | 38,400 | 2.2 × 10¹¹ | 46 MB |
+
+The brief states that halving spacing from 100 m to 50 m multiplies work by about 10, not 4, because the stable time step also shrinks.
+
+4. Stability constraint
+The supplied time-step bound is:
+
+`Δt ≤ 0.9 / ((|u|max + |v|max)/Δx + 4K/Δx²)`
+
+with `|u|, |v| ≤ 3 m/s` and `K = 50 m²/s`. The generator/brief determines the rounded step count; use its exact values rather than independently changing them.
+
+5. Measurement methodology
+For every run, record:
+- CPU/GPU model, memory, operating system and runtime environment.
+- Compiler/interpreter and version, flags/options, libraries and thread/process count.
+- Tier, grid size, ensemble member count, fixed input/seed and output configuration.
+- Wall-clock timer boundaries; include input and output for the R1 end-to-end result.
+- At least 3 repetitions where feasible; report each run and the median. Do not silently discard slow runs.
+- Correctness result against the instructor reference before accepting timing.
+- Separate kernel time, communication time, reductions/post-processing, input/output and total time.
+
+6. Analytical model
+For a tier with `W` cell updates per member and `E` ensemble members, total stencil work scales approximately with `W × E`, before reduction and I/O overhead. This is a workload model, not a measured runtime.
+
+Amdahl's law gives the idealized speedup bound:
+
+`S(p) = 1 / ((1 - f) + f/p)`
+
+where `f` is the parallelizable fraction and `p` is the number of workers. The serial fraction must be estimated from profiling; do not invent it.
+
+7. Results table — fill only with actual measurements
+
+| Tier | Members | Runs (seconds) | Median (seconds) | Input/output (s) | Correctness |
+|---|---:|---|---:|---:|---|
+| S | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [PASS/FAIL + evidence] |
+| M | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [PASS/FAIL + evidence] |
+
+8. Gate
+Phase 2 is blocked until the serial baseline passes the instructor's reference test. Save the command, reference output, comparison output and environment details under `evidence/`.
