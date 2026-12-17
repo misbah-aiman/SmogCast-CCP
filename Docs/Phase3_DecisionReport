@@ -1,0 +1,37 @@
+Phase 3 — Comparative Decision Memo
+
+Decision status: provisional framework. Replace with measured evidence before presenting this as a final decision.
+
+Decision to make
+Select a tier × ensemble size × platform configuration that finishes the complete 48-hour product within 3600 seconds, respects the node-hour cap and 30-minute GPU window, meets output requirements and communicates uncertainty honestly.
+
+Alternatives to compare
+1. Serial: simplest and useful for small quick-look cases; may be unsuitable for larger tiers.
+2. OpenMP: shared-memory stencil parallelism; likely low communication overhead, but may saturate memory bandwidth.
+3. MPI: spatial decomposition or ensemble distribution; can use multiple processes/nodes, but communication and reductions add cost.
+4. CUDA: potentially high stencil throughput, but transfer/launch costs and limited GPU availability must be counted.
+
+Decision criteria
+- End-to-end time ≤ 3600 s.
+- At least 16 ensemble members if the uncertainty requirement is retained.
+- Resolution appropriate to the intended decision; 250 m may support district statistics but is not equivalent to 100 m local detail.
+- Correctness against the serial reference and transparent threshold-edge handling.
+- Resource cap and GPU availability respected.
+- Advisory clearly states uncertainty, assumptions and limitations.
+
+Required comparison
+| Candidate | Tier | Members | End-to-end time | Correctness | Resource fit | Decision |
+|---|---|---:|---:|---|---|---|
+| Serial | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] |
+| OpenMP | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] |
+| MPI | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] |
+| CUDA | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] |
+
+Mandatory “do not parallelize” case
+A 1 km quick-look run may be better left serial if its measured runtime already meets the deadline and parallel overhead provides no material benefit. This is a decision hypothesis; verify it with measurements before asserting it.
+
+Provisional recommendation wording
+“Choose the fastest configuration that passes the serial-reference correctness tests, meets the end-to-end deadline, respects resource availability and satisfies the minimum ensemble requirement. If no configuration meets all constraints, report the conflict explicitly and recommend the best defensible fallback rather than claiming every requirement was met.”
+
+## Stakeholder impact and limitations
+State the risk of coarse grids hiding local hotspots, uncertainty from finite ensemble size, sensitivity to thresholds and rounding, resource limitations, and the consequences of false alarms or false all-clears.
