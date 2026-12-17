@@ -1,0 +1,34 @@
+Phase 3 — Bottleneck Diagnosis and Optimization Study
+
+Status: study framework; no performance result is asserted without measurements.
+
+3.1 Bottleneck diagnosis
+Profile each version and split elapsed time into:
+1. stencil computation;
+2. halo exchange / MPI communication;
+3. synchronization and reductions;
+4. host-device transfer and GPU launch overhead;
+5. input/output and post-processing.
+
+Tie the dominant cost to measured evidence (profile, counters, bandwidth, time breakdown). Consider memory bandwidth as a likely stencil limit, but treat it as a hypothesis until measured.
+
+3.2 Controlled optimization experiments
+Run one change at a time, preserve fixed inputs/seeds, repeat measurements and re-verify correctness.
+
+| Optimization | Motivation | Before (median s) | After (median s) | Speedup | Correctness |
+|---|---|---:|---:|---:|---|
+| Cache/block tiling | Improve data locality | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] |
+| Communication/computation overlap (MPI) | Hide halo exchange cost | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] |
+| Minimize host-device transfers (CUDA) | Reduce transfer overhead | [FILL IN] | [FILL IN] | [FILL IN] | [FILL IN] |
+
+At least two optimizations should be studied for the strongest rubric performance. Include failed attempts and explain why they failed.
+
+Scaling
+- Strong scaling: fixed problem size, increase workers; report runtime, speedup and efficiency.
+- Weak scaling: increase problem size with worker count so work per worker is approximately fixed; report runtime and efficiency.
+- Define `speedup = T_serial / T_parallel`.
+- Define `efficiency = speedup / p`, where `p` is worker count.
+- Use the same input and correctness policy for comparable runs.
+
+Results table
+| Platform | Tier | Members | Workers | Runtime (s) | Speedup | Efficiency | Correct? |
