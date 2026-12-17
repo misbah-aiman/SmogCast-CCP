@@ -1,0 +1,47 @@
+Phase 1 — Problem Formulation and Stakeholder Analysis
+
+1. Problem statement
+SmogCast forecasts PM2.5 concentration over a 120 km × 120 km region around Lahore for 48 simulated hours. Wind forecasts arrive at 6:00 pm; the fictional city air-quality cell needs a defensible public advisory by 8:00 pm. Forecast execution, post-processing and output must finish within 60 minutes, leaving one hour for human review.
+
+The computational task is a 2D advection–diffusion update with decay and emissions. Each time step updates each grid cell from its four neighbours using a five-point stencil and first-order upwind advection. Every simulated hour, the program calculates district means and maxima, population-weighted exposure, threshold exceedance counts and the top-20 hotspots.
+
+2. Stakeholders and conflicting needs
+
+| Stakeholder | Need | Conflict / risk |
+|---|---|---|
+| Air-quality cell (client) | Timely advisory with uncertainty | Budget limits ensemble size and resolution |
+| School Education Department | Yes/no closure decision per district by 8 pm | Health authorities may prefer caution |
+| Hospitals and health department | Early warning and hotspot locations near clinics/schools | Coarse grids can hide hotspots |
+| Citizens / public app | Clear maps; no misleading all-clear | Officials may want one simple number |
+| Industry, brick kilns, traffic police | Emission curbs supported by evidence | Precautionary action may be requested under uncertainty |
+| University computing centre | Stay within node-hour cap; GPU guaranteed for only 30 minutes | Higher resolution and larger ensembles consume resources |
+
+3. Requirements and measurable acceptance criteria
+
+| ID | Requirement | Proposed acceptance test |
+|---|---|---|
+| R1 | Finish full 48-hour product within 60 minutes including input/output | Record end-to-end wall-clock time; pass if ≤ 3600 s |
+| R2 | 100 m or finer near schools; 250 m acceptable for district statistics | Record selected grid spacing and explain whether fine local coverage is available |
+| R3 | At least 16 ensemble members; report exceedance probability | Run ≥16 members and report probabilities for 150 and 250 µg/m³ |
+| R4 | Parallel outputs match serial baseline within justified tolerance | Compare all required outputs against verified serial reference |
+| R5 | Hourly district statistics, population-weighted exposure, top-20 hotspots, 1 km probability map | Check each output exists for each simulated hour |
+| R6 | Respect node-hour cap; GPU only available for 30 minutes | Record resource use and GPU elapsed time |
+| R7 | Two-page actionable advisory with honest uncertainty | Review brief for district actions, probabilities, caveats and limitations |
+
+4. Conflicts and trade-off
+R1, R2, R3 and R6 cannot all be assumed achievable at the XL tier with 32 ensemble members. Increasing resolution reduces cell size and the stable time step; increasing ensemble size multiplies work. More detail and uncertainty information therefore compete with the deadline and resource cap. The decision must be based on measured end-to-end performance and accuracy evidence, not on theoretical speed alone.
+
+5. Explicit assumptions to test
+1. The supplied synthetic generator is the only source of forecast inputs.
+2. The serial implementation is the correctness reference after it passes the instructor's reference test.
+3. A tolerance will be selected after inspecting the reference output and floating-point behaviour; it must not be invented in advance.
+4. The client example thresholds are 150 and 250 µg/m³.
+5. A 250 m grid is acceptable for district statistics, but it may not resolve local school-area hotspots adequately.
+6. A nested fine-grid design may be considered, but is not assumed acceptable until the instructor/client confirms it.
+7. The actual accuracy target and whether 16 or 32 ensemble members are necessary remain open questions and require sensitivity analysis.
+
+6. Proposed decision question
+Which combination of grid tier, ensemble size and execution platform produces a defensible 48-hour advisory within 3600 seconds and the resource limits, while communicating uncertainty and avoiding misleading hotspot or threshold claims?
+
+7. Risks and ethical consequences
+A false all-clear can expose people to unhealthy air; a false alarm can cause unnecessary school closures and economic disruption. Floating-point rounding can move a cell across a threshold. The public output must communicate uncertainty, avoid overclaiming precision and disclose limitations.
