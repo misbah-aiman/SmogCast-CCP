@@ -1,0 +1,40 @@
+Phase 2 — Parallel Implementations (OpenMP, MPI, CUDA)
+
+Status: IMPLEMENTATION EVIDENCE REQUIRED — not claimed complete by this document.**
+
+2.1 Required deliverable
+Provide working OpenMP, MPI and CUDA implementations of the same verified computational pattern. Include a design-change log explaining differences from Phase 1.
+
+OpenMP
+- Parallelize independent interior grid-cell/row updates.
+- Use explicit shared/private scoping.
+- Keep separate current/next arrays.
+- Synchronize between time steps and before hourly reductions.
+- Use correct reductions/aggregation for district statistics and ensemble outputs.
+
+MPI
+Choose and document one primary approach:
+- Spatial block decomposition with halo exchange and hourly Allreduce; or
+- Ensemble-member distribution, with a documented strategy for aggregating exceedance probabilities and required outputs.
+If spatially decomposed, handle uneven grid/process divisions and exchange halo data before boundary updates. Avoid deadlocks by using matched communication and checking MPI return/error behaviour.
+
+CUDA
+- Use a bounds-checked 2D kernel for the stencil.
+- Keep evolving fields on the device across time steps where possible.
+- Implement correct boundary treatment and reductions.
+- Check allocation, copy, launch and synchronization errors.
+- Include host-device transfers in end-to-end timing; GPU compute-only timing is not the R1 result.
+
+Design-change log
+| Phase 1 hypothesis | Actual Phase 2 design | Reason for change | Evidence |
+|---|---|---|---|
+| OpenMP static row scheduling | [FILL IN] | [FILL IN] | [FILL IN] |
+| MPI spatial or ensemble decomposition | [FILL IN] | [FILL IN] | [FILL IN] |
+| CUDA device-resident fields | [FILL IN] | [FILL IN] | [FILL IN] |
+
+Evidence to attach
+- Source files and build/run commands.
+- Successful run logs for each platform.
+- Configuration, process/thread count and input seed.
+- Screenshots/logs proving OpenMP, MPI (at least 4 processes for checkpoint) and CUDA execution.
+- Commit history and changes attributable to the author.
